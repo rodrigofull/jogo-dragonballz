@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goku vs Vegeta</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      overflow: hidden;
+      background: linear-gradient(#87ceeb, #e0f7fa);
+    }
+
+    .game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: url('https://i.pinimg.com/736x/a6/b9/f8/a6b9f8bfc08b8eed32f10ff3922827d2.jpg') center/cover no-repeat;
+    }
+
+    .goku, .vegeta {
+      position: absolute;
+      bottom: 0;
+      width: 140px;
+      height: 140px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      transition: transform 0.1s;
+    }
+
+    .goku {
+      left: 50px;
+      background-image: url('https://i.gifer.com/5Q15.gif'); /* Goku animado */
+    }
+
+    .vegeta {
+      right: 100px;
+      background-image: url('https://66.media.tumblr.com/d438d9e6580d6fb7f1e52a98268ab62b/tumblr_mmenctumH91rfjowdo1_500.gif'); /* Vegeta animado */
+    }
+
+    .jump {
+      animation: jump 0.7s ease-out;
+    }
+
+    @keyframes jump {
+      0% { bottom: 0; }
+      50% { bottom: 150px; }
+      100% { bottom: 0; }
+    }
+
+    .kame {
+      position: absolute;
+      bottom: 60px;
+      width: 40px;
+      height: 20px;
+      background: radial-gradient(circle, #00f, #00c);
+      border-radius: 50%;
+      box-shadow: 0 0 20px 5px #00f;
+      animation: moveKame 1.2s linear forwards;
+    }
+
+    @keyframes moveKame {
+      from { transform: translateX(0); }
+      to { transform: translateX(800px); }
+    }
+
+    /* Barras de vida */
+    .hud {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: space-between;
+      width: 80%;
+    }
+
+    .vida-container {
+      width: 40%;
+      height: 20px;
+      background: #ccc;
+      border: 2px solid #000;
+      border-radius: 10px;
+    }
+
+    .vida {
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    #vidaGoku {
+      background: linear-gradient(to right, #00f, #0ff);
+      width: 100%;
+    }
+
+    #vidaVegeta {
+      background: linear-gradient(to right, #f00, #f90);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="hud">
+      <div class="vida-container"><div class="vida" id="vidaGoku"></div></div>
+      <div class="vida-container"><div class="vida" id="vidaVegeta"></div></div>
+    </div>
+
+    <div class="goku" id="goku"></div>
+    <div class="vegeta" id="vegeta"></div>
+  </div>
+
+  <script>
+    const goku = document.getElementById('goku');
+    const vegeta = document.getElementById('vegeta');
+    const vidaVegeta = document.getElementById('vidaVegeta');
+
+    let posGoku = 50;
+    let vidaV = 100;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        posGoku += 20;
+        if (posGoku > window.innerWidth - 150) posGoku = window.innerWidth - 150;
+        goku.style.left = posGoku + 'px';
+        goku.style.transform = 'scaleX(1)';
+      }
+
+      if (e.key === 'ArrowLeft') {
+        posGoku -= 20;
+        if (posGoku < 0) posGoku = 0;
+        goku.style.left = posGoku + 'px';
+        goku.style.transform = 'scaleX(-1)';
+      }
+
+      if (e.key === 'ArrowUp' && !goku.classList.contains('jump')) {
+        goku.classList.add('jump');
+        setTimeout(() => goku.classList.remove('jump'), 700);
+      }
+
+      if (e.key === ' ') {
+        atacar();
+      }
+    });
+
+    function atacar() {
+      const kame = document.createElement('div');
+      kame.classList.add('kame');
+      kame.style.left = (posGoku + 100) + 'px';
+      document.querySelector('.game-container').appendChild(kame);
+
+      const intervalo = setInterval(() => {
+        const kameRect = kame.getBoundingClientRect();
+        const vegetaRect = vegeta.getBoundingClientRect();
+
+        if (
+          kameRect.right > vegetaRect.left &&
+          kameRect.left < vegetaRect.right &&
+          kameRect.bottom > vegetaRect.top &&
+          kameRect.top < vegetaRect.bottom
+        ) {
+          clearInterval(intervalo);
+          if (document.body.contains(kame)) kame.remove();
+          vidaV -= 10;
+          if (vidaV < 0) vidaV = 0;
+          vidaVegeta.style.width = vidaV + '%';
+          if (vidaV === 0) {
+            vegeta.style.backgroundImage = "url('https://i.imgur.com/h5VByfw.png')";
+            setTimeout(() => alert("🎉 Goku venceu!"), 100);
+          }
+        }
+      }, 50);
+
+      setTimeout(() => {
+        if (document.body.contains(kame)) kame.remove();
+      }, 1200);
+    }
+  </script>
+</body>
+</html>
